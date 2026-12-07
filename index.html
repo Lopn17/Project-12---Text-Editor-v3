@@ -15,6 +15,15 @@
 <body>
     <a class="skip-link" href="#editor">Lewati ke editor</a>
 
+    <aside class="document-dock" id="documentDock" aria-label="Panel dokumen cepat" hidden>
+        <div class="dock-main" id="dockMain">
+            <div class="dock-brand" aria-hidden="true">
+                <img src="notext3-logo.svg" alt="" width="34" height="34">
+                <strong>Notext 3</strong>
+            </div>
+        </div>
+    </aside>
+
     <div class="app-shell">
         <header class="app-header">
             <div class="topbar">
@@ -187,6 +196,10 @@
                     <input id="imageInput" type="file" accept="image/*" hidden>
                 </div>
             </div>
+            <button class="dock-toggle" id="dockToggle" type="button" title="Maksimalkan panel dokumen" aria-label="Maksimalkan panel dokumen" aria-expanded="false">
+                <svg class="dock-icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+                <svg class="dock-icon-collapse" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>
+            </button>
         </section>
 
         <main class="workspace" id="workspace">
@@ -239,6 +252,7 @@
             <div><span>Urungkan / ulangi</span><kbd>Ctrl</kbd> + <kbd>Z / Y</kbd></div>
             <div><span>Dokumen baru</span><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>N</kbd></div>
             <div><span>Pindahkan tab aktif</span><kbd>Alt</kbd> + <kbd>← / →</kbd></div>
+            <div><span>Maksimalkan panel</span><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></div>
             <div><span>Unduh dokumen</span><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></div>
             <div><span>Simpan sekarang</span><kbd>Ctrl</kbd> + <kbd>S</kbd></div>
             <div><span>Inden cepat</span><kbd>Tab</kbd></div>

@@ -5,6 +5,7 @@
     const ACTIVE_KEY = "notext3.activeDocument";
     const THEME_KEY = "notext3.darkMode";
     const BACKGROUND_KEY = "notext3.backgroundMode";
+    const DOCK_KEY = "notext3.documentDockOpen";
     const DEFAULT_TITLE = "Dokumen tanpa judul";
     const AUTOSAVE_DELAY = 550;
 
@@ -39,6 +40,13 @@
     const toastMessage = document.getElementById("toastMessage");
     const toastAction = document.getElementById("toastAction");
     const helpDialog = document.getElementById("helpDialog");
+    const documentDock = document.getElementById("documentDock");
+    const dockMain = document.getElementById("dockMain");
+    const dockToggle = document.getElementById("dockToggle");
+    const documentIdentity = document.querySelector(".document-identity");
+    const exportControl = document.querySelector(".export-control");
+    const tabsRow = document.querySelector(".tabs-row");
+    const formatToolbar = document.getElementById("formatToolbar");
 
     let documents = [];
     let activeDocumentId = "";
@@ -50,6 +58,8 @@
     let dragState = null;
     let tabDragState = null;
     let suppressTabClick = false;
+    let documentDockOpen = false;
+    let dockRestorePoints = null;
 
     function createId() {
         if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -645,6 +655,66 @@
         showToast(isStatic ? "Latar statis diaktifkan" : "Latar lembut bergerak diaktifkan");
     }
 
+    function parkElement(element, { preserveSpace = false, placeholderClass = "" } = {}) {
+        const marker = document.createComment(`restore-${element.id || element.className}`);
+        const parent = element.parentNode;
+        parent.insertBefore(marker, element);
+        let placeholder = null;
+
+        if (preserveSpace) {
+            placeholder = document.createElement("div");
+            placeholder.className = `dock-layout-placeholder ${placeholderClass}`.trim();
+            parent.insertBefore(placeholder, element);
+        }
+
+        return { element, marker, placeholder };
+    }
+
+    function restoreParkedElement(restorePoint) {
+        if (!restorePoint?.marker?.parentNode) return;
+        const { element, marker, placeholder } = restorePoint;
+        marker.parentNode.insertBefore(element, placeholder || marker.nextSibling);
+        placeholder?.remove();
+        marker.remove();
+    }
+
+    function setDocumentDock(open, { silent = false } = {}) {
+        if (open === documentDockOpen) return;
+        documentDockOpen = open;
+
+        if (open) {
+            dockRestorePoints = {
+                identity: parkElement(documentIdentity),
+                exportControl: parkElement(exportControl),
+                tabs: parkElement(tabsRow, { preserveSpace: true, placeholderClass: "tabs-placeholder" }),
+                toolbar: parkElement(formatToolbar, { preserveSpace: true, placeholderClass: "toolbar-placeholder" })
+            };
+
+            documentDock.hidden = false;
+            dockMain.append(documentIdentity, exportControl);
+            documentDock.append(tabsRow, formatToolbar);
+            document.body.classList.add("document-dock-open");
+            dockToggle.setAttribute("aria-expanded", "true");
+            dockToggle.setAttribute("aria-label", "Kecilkan panel dokumen");
+            dockToggle.title = "Kecilkan panel dokumen";
+            if (!silent) showToast("Panel dokumen dimaksimalkan");
+        } else {
+            restoreParkedElement(dockRestorePoints?.toolbar);
+            restoreParkedElement(dockRestorePoints?.tabs);
+            restoreParkedElement(dockRestorePoints?.exportControl);
+            restoreParkedElement(dockRestorePoints?.identity);
+            dockRestorePoints = null;
+            documentDock.hidden = true;
+            document.body.classList.remove("document-dock-open");
+            dockToggle.setAttribute("aria-expanded", "false");
+            dockToggle.setAttribute("aria-label", "Maksimalkan panel dokumen");
+            dockToggle.title = "Maksimalkan panel dokumen";
+            if (!silent) showToast("Panel dokumen dikecilkan");
+        }
+
+        localStorage.setItem(DOCK_KEY, String(open));
+    }
+
     function initializePreferences() {
         const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
         const storedTheme = localStorage.getItem(THEME_KEY);
@@ -749,6 +819,7 @@
     downloadButton.addEventListener("click", () => handleSave());
     themeToggle.addEventListener("click", toggleTheme);
     backgroundToggle.addEventListener("click", toggleBackground);
+    dockToggle.addEventListener("click", () => setDocumentDock(!documentDockOpen));
 
     fileTitle.addEventListener("input", () => {
         const currentDocument = getActiveDocument();
@@ -890,6 +961,17 @@
             return;
         }
 
+        if (event.key === "Escape" && documentDockOpen) {
+            setDocumentDock(false);
+            return;
+        }
+
+        if (controlKey && event.shiftKey && key === "m") {
+            event.preventDefault();
+            setDocumentDock(!documentDockOpen);
+            return;
+        }
+
         if (controlKey && event.altKey && key === "n") {
             event.preventDefault();
             addNewDocument();
@@ -941,4 +1023,7 @@
     initializePreferences();
     loadDocuments();
     loadActiveDocument();
+    if (localStorage.getItem(DOCK_KEY) === "true") {
+        requestAnimationFrame(() => setDocumentDock(true, { silent: true }));
+    }
 })();
