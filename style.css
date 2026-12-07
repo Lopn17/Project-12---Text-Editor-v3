@@ -94,6 +94,7 @@ svg { display: block; }
     height: 32px;
     padding: 4px 8px;
     color: var(--ink);
+    caret-color: var(--blue);
     background: transparent;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
@@ -436,7 +437,21 @@ body.static-background .workspace { animation: none; background-size: 100% 100%;
     line-height: 1.62;
     overflow-wrap: anywhere;
 }
+#editor,
+#editor * {
+    caret-color: #111827 !important;
+    color-scheme: light !important;
+}
+#editor,
+#editor *:not(img) {
+    cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2224%22%20viewBox%3D%220%200%2016%2024%22%3E%3Cpath%20d%3D%22M4%202h8M8%202v20M4%2022h8%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M4%202h8M8%202v20M4%2022h8%22%20fill%3D%22none%22%20stroke%3D%22%23111827%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E") 8 12, text;
+}
 #editor:focus { outline: none; }
+#editor::selection,
+#editor *::selection {
+    color: #202124;
+    background: #b7d4ff;
+}
 #editor:empty::before { content: attr(data-placeholder); color: #9aa0a6; pointer-events: none; }
 #editor h1, #editor h2, #editor h3 { color: #202124; line-height: 1.25; }
 #editor h1 { font-size: 2rem; }
